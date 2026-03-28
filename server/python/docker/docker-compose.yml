@@ -1,0 +1,61 @@
+version: '3.8'
+
+services:
+  bili2mind:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    container_name: bili2mind-api
+    ports:
+      - "${PORT:-8000}:8000"
+    environment:
+      - LLM_PROVIDER=${LLM_PROVIDER:-deepseek}
+      - LLM_API_KEY=${LLM_API_KEY}
+      - LLM_BASE_URL=${LLM_BASE_URL}
+      - LLM_MODEL=${LLM_MODEL:-deepseek-chat}
+      - LLM_MAX_CHARS=${LLM_MAX_CHARS:-50000}
+      - LLM_TIMEOUT=${LLM_TIMEOUT:-60}
+      - WHISPER_DEVICE=${WHISPER_DEVICE:-auto}
+      - WHISPER_MODEL=${WHISPER_MODEL:-base}
+      - WHISPER_COMPUTE_TYPE=${WHISPER_COMPUTE_TYPE:-int8}
+      - WHISPER_CPU_THREADS=${WHISPER_CPU_THREADS:-4}
+      - WHISPER_BEAM_SIZE=${WHISPER_BEAM_SIZE:-1}
+      - WHISPER_USE_VAD=${WHISPER_USE_VAD:-true}
+      - AUDIO_QUALITY=${AUDIO_QUALITY:-128}
+      - CONCURRENT_DOWNLOADS=${CONCURRENT_DOWNLOADS:-4}
+      - AUDIO_FORMAT=${AUDIO_FORMAT:-mp3}
+      - YTDLP_PROXY=${YTDLP_PROXY:-}
+      - YTDLP_COOKIES_FILE=${YTDLP_COOKIES_FILE:-}
+      - YTDLP_COOKIES_FROM_BROWSER=${YTDLP_COOKIES_FROM_BROWSER:-}
+      - YTDLP_BACKUP_PROXY=${YTDLP_BACKUP_PROXY:-}
+      - YTDLP_BACKUP_COOKIES_FILE=${YTDLP_BACKUP_COOKIES_FILE:-}
+      - BILIBILI_SESSDATA=${BILIBILI_SESSDATA:-}
+      - VIDEO_URL=${VIDEO_URL:-}
+      - VIDEO_AUTO_START=${VIDEO_AUTO_START:-false}
+      - MAX_CONCURRENT_TASKS=${MAX_CONCURRENT_TASKS:-3}
+      - REUSE_BROWSER=${REUSE_BROWSER:-true}
+      - BROWSER_TIMEOUT=${BROWSER_TIMEOUT:-10000}
+      - CORS_ORIGINS=${CORS_ORIGINS:-*}
+      - PORT=8000
+      - HOST=0.0.0.0
+    volumes:
+      - ../output:/app/output
+      - ../log:/app/log
+      - whisper-cache:/root/.cache/huggingface
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          memory: 4G
+        reservations:
+          memory: 1G
+
+volumes:
+  whisper-cache:
+    driver: local

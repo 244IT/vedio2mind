@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "bili-to-mindmap": {
+      "command": "python",
+      "args": ["D:\\study\\ai\\Trae\\bili2mind\\bili_mcp_server.py"],
+      "env": {},
+      "type": "stdio"
+    }
+  }
+}

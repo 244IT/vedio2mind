@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bili2Mind API 文档</title>
+    <link rel="stylesheet" href="https://unpkg.com/swagger-ui-dist@5.9.0/swagger-ui.css">
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+        .custom-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        .custom-header h1 {
+            margin: 0;
+            font-size: 2em;
+        }
+        .custom-header p {
+            margin: 10px 0 0;
+            opacity: 0.9;
+        }
+        .swagger-ui .topbar {
+            display: none;
+        }
+        .swagger-ui .info .title {
+            font-size: 2em;
+        }
+        .swagger-ui .info .base-url {
+            display: none;
+        }
+        .method-highlight {
+            font-weight: bold;
+            padding: 2px 8px;
+            border-radius: 4px;
+        }
+        .method-post {
+            background-color: #49cc90;
+            color: white;
+        }
+        .method-get {
+            background-color: #61affe;
+            color: white;
+        }
+        .info-section {
+            background: #f8f9fa;
+            padding: 30px;
+            margin: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .info-section h2 {
+            color: #667eea;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+        .info-section table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        .info-section th, .info-section td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        .info-section th {
+            background: #667eea;
+            color: white;
+        }
+        .info-section tr:hover {
+            background: #f0f0f0;
+        }
+        .flow-diagram {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+        .flow-step {
+            display: flex;
+            align-items: center;
+            margin: 15px 0;
+        }
+        .flow-number {
+            width: 40px;
+            height: 40px;
+            background: #667eea;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-right: 15px;
+        }
+        .flow-content {
+            flex: 1;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+        .flow-arrow {
+            text-align: center;
+            color: #667eea;
+            font-size: 24px;
+            margin: 5px 0;
+        }
+        .code-block {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 15px;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        .code-block .keyword {
+            color: #569cd6;
+        }
+        .code-block .string {
+            color: #ce9178;
+        }
+        .code-block .number {
+            color: #b5cea8;
+        }
+        .tabs {
+            display: flex;
+            border-bottom: 2px solid #ddd;
+            margin-bottom: 20px;
+        }
+        .tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            border: none;
+            background: none;
+            font-size: 16px;
+            color: #666;
+            transition: all 0.3s;
+        }
+        .tab:hover {
+            color: #667eea;
+        }
+        .tab.active {
+            color: #667eea;
+            border-bottom: 2px solid #667eea;
+            margin-bottom: -2px;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        .endpoint-card {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+        .endpoint-header {
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        .endpoint-header:hover {
+            background: #f8f9fa;
+        }
+        .endpoint-method {
+            padding: 5px 12px;
+            border-radius: 4px;
+            font-weight: bold;
+            margin-right: 15px;
+            min-width: 60px;
+            text-align: center;
+        }
+        .endpoint-method.post {
+            background: #49cc90;
+            color: white;
+        }
+        .endpoint-method.get {
+            background: #61affe;
+            color: white;
+        }
+        .endpoint-path {
+            font-family: monospace;
+            font-size: 16px;
+            color: #333;
+        }
+        .endpoint-desc {
+            margin-left: auto;
+            color: #666;
+            font-size: 14px;
+        }
+        .endpoint-body {
+            padding: 20px;
+            border-top: 1px solid #eee;
+        }
+        .response-example {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+        .status-badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        .status-200 {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+        .status-400 {
+            background: #fff3e0;
+            color: #e65100;
+        }
+        .status-500 {
+            background: #ffebee;
+            color: #c62828;
+        }
+    </style>
+</head>
+<body>
+    <div class="custom-header">
+        <h1>Bili2Mind API 文档</h1>
+        <p>将B站视频转换为思维导图的智能服务</p>
+    </div>
+
+    <div class="info-section">
+        <h2>概述</h2>
+        <p>Bili2Mind API 是一个将B站视频转换为思维导图的后端服务接口。该服务能够自动下载视频音频、进行语音转写、生成内容摘要，并最终生成可视化的思维导图。</p>
+        
+        <table>
+            <tr>
+                <th>项目</th>
+                <th>说明</th>
+            </tr>
+            <tr>
+                <td>服务名称</td>
+                <td>Bili2Mind API</td>
+            </tr>
+            <tr>
+                <td>版本</td>
+                <td>1.0.0</td>
+            </tr>
+            <tr>
+                <td>基础URL</td>
+                <td><code>http://localhost:8000</code> (开发环境)</td>
+            </tr>
+            <tr>
+                <td>协议</td>
+                <td>HTTP/HTTPS</td>
+            </tr>
+            <tr>
+                <td>数据格式</td>
+                <td>JSON</td>
+            </tr>
+            <tr>
+                <td>字符编码</td>
+                <td>UTF-8</td>
+            </tr>
+        </table>
+    </div>
+
+    <div class="info-section">
+        <h2>处理流程</h2>
+        <div class="flow-diagram">
+            <div class="flow-step">
+                <div class="flow-number">1</div>
+                <div class="flow-content">
+                    <strong>接收视频URL</strong><br>
+                    接收B站视频URL，支持标准URL和短链接
+                </div>
+            </div>
+            <div class="flow-arrow">↓</div>
+            <div class="flow-step">
+                <div class="flow-number">2</div>
+                <div class="flow-content">
+                    <strong>幂等性检查</strong><br>
+                    检查视频是否已处理，已存在则跳过重复处理
+                </div>
+            </div>
+            <div class="flow-arrow">↓</div>
+            <div class="flow-step">
+                <div class="flow-number">3</div>
+                <div class="flow-content">
+                    <strong>下载音频</strong><br>
+                    使用 yt-dlp 下载视频音频，转换为 MP3 格式
+                </div>
+            </div>
+            <div class="flow-arrow">↓</div>
+            <div class="flow-step">
+                <div class="flow-number">4</div>
+                <div class="flow-content">
+                    <strong>语音转写</strong><br>
+                    使用 Whisper base 模型进行语音识别和转写
+                </div>
+            </div>
+            <div class="flow-arrow">↓</div>
+            <div class="flow-step">
+                <div class="flow-number">5</div>
+                <div class="flow-content">
+                    <strong>内容摘要</strong><br>
+                    使用 LLM (DeepSeek/Ollama) 生成结构化摘要
+                </div>
+            </div>
+            <div class="flow-arrow">↓</div>
+            <div class="flow-step">
+                <div class="flow-number">6</div>
+                <div class="flow-content">
+                    <strong>生成思维导图</strong><br>
+                    使用 Markmap + Playwright 生成 PNG 思维导图
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="info-section">
+        <h2>接口列表</h2>
+        <table>
+            <tr>
+                <th>接口名称</th>
+                <th>方法</th>
+                <th>路径</th>
+                <th>描述</th>
+            </tr>
+            <tr>
+                <td>处理视频</td>
+                <td><span class="method-highlight method-post">POST</span></td>
+                <td><code>/api/process-video</code></td>
+                <td>处理B站视频，生成思维导图</td>
+            </tr>
+            <tr>
+                <td>处理图片</td>
+                <td><span class="method-highlight method-post">POST</span></td>
+                <td><code>/api/process-image</code></td>
+                <td>处理图片（模拟功能）</td>
+            </tr>
+            <tr>
+                <td>获取静态文件</td>
+                <td><span class="method-highlight method-get">GET</span></td>
+                <td><code>/files/{path}</code></td>
+                <td>获取生成的文件</td>
+            </tr>
+        </table>
+    </div>
+
+    <div class="info-section">
+        <h2>接口详情</h2>
+
+        <div class="endpoint-card">
+            <div class="endpoint-header" onclick="toggleEndpoint('video')">
+                <span class="endpoint-method post">POST</span>
+                <span class="endpoint-path">/api/process-video</span>
+                <span class="endpoint-desc">处理视频</span>
+            </div>
+            <div id="endpoint-video" class="endpoint-body" style="display: none;">
+                <h3>请求参数</h3>
+                <table>
+                    <tr>
+                        <th>参数名</th>
+                        <th>类型</th>
+                        <th>必填</th>
+                        <th>说明</th>
+                    </tr>
+                    <tr>
+                        <td>url</td>
+                        <td>string</td>
+                        <td>是</td>
+                        <td>B站视频URL，支持标准URL和短链接</td>
+                    </tr>
+                </table>
+
+                <h3>请求示例</h3>
+                <div class="code-block">
+<span class="keyword">curl</span> -X POST <span class="string">"http://localhost:8000/api/process-video"</span> \
+  -H <span class="string">"Content-Type: application/json"</span> \
+  -d <span class="string">'{
+    "url": "https://www.bilibili.com/video/BV1xx411c7mD"
+  }'</span>
+                </div>
+
+                <h3>响应示例</h3>
+                <div class="response-example">
+                    <p><span class="status-badge status-200">200 OK</span> 成功响应</p>
+                    <div class="code-block">
+{
+  <span class="string">"status"</span>: <span class="string">"success"</span>,
+  <span class="string">"message"</span>: <span class="string">"处理完成啦！🎉"</span>,
+  <span class="string">"data"</span>: {
+    <span class="string">"files"</span>: {
+      <span class="string">"audio"</span>: <span class="string">"/files/视频标题/01_audio_20260228143000.mp3"</span>,
+      <span class="string">"transcript"</span>: <span class="string">"/files/视频标题/02_transcript_20260228143000.md"</span>,
+      <span class="string">"summary"</span>: <span class="string">"/files/视频标题/03_summary_20260228143000.md"</span>,
+      <span class="string">"mindmap"</span>: <span class="string">"/files/视频标题/04_mindmap_20260228143000.png"</span>
+    },
+    <span class="string">"final_path"</span>: <span class="string">"/files/视频标题/04_mindmap_20260228143000.png"</span>
+  }
+}
+                    </div>
+                </div>
+
+                <h3>错误响应</h3>
+                <div class="response-example">
+                    <p><span class="status-badge status-400">400 Bad Request</span> 请求参数错误</p>
+                    <div class="code-block">
+{
+  <span class="string">"detail"</span>: <span class="string">"Invalid video URL"</span>
+}
+                    </div>
+                </div>
+                <div class="response-example">
+                    <p><span class="status-badge status-500">500 Internal Server Error</span> 服务器错误</p>
+                    <div class="code-block">
+{
+  <span class="string">"detail"</span>: <span class="string">"Failed to download video: Video not found"</span>
+}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="endpoint-card">
+            <div class="endpoint-header" onclick="toggleEndpoint('image')">
+                <span class="endpoint-method post">POST</span>
+                <span class="endpoint-path">/api/process-image</span>
+                <span class="endpoint-desc">处理图片（模拟）</span>
+            </div>
+            <div id="endpoint-image" class="endpoint-body" style="display: none;">
+                <h3>请求参数</h3>
+                <table>
+                    <tr>
+                        <th>参数名</th>
+                        <th>类型</th>
+                        <th>必填</th>
+                        <th>说明</th>
+                    </tr>
+                    <tr>
+                        <td>url</td>
+                        <td>string</td>
+                        <td>是</td>
+                        <td>图片URL地址</td>
+                    </tr>
+                </table>
+
+                <h3>请求示例</h3>
+                <div class="code-block">
+<span class="keyword">curl</span> -X POST <span class="string">"http://localhost:8000/api/process-image"</span> \
+  -H <span class="string">"Content-Type: application/json"</span> \
+  -d <span class="string">'{
+    "url": "https://example.com/image.jpg"
+  }'</span>
+                </div>
+
+                <h3>响应示例</h3>
+                <div class="response-example">
+                    <p><span class="status-badge status-200">200 OK</span> 成功响应</p>
+                    <div class="code-block">
+{
+  <span class="string">"status"</span>: <span class="string">"success"</span>,
+  <span class="string">"message"</span>: <span class="string">"图片处理完成啦！🎉"</span>,
+  <span class="string">"data"</span>: {
+    <span class="string">"image_info"</span>: {
+      <span class="string">"url"</span>: <span class="string">"https://example.com/image.jpg"</span>,
+      <span class="string">"width"</span>: <span class="number">1920</span>,
+      <span class="string">"height"</span>: <span class="number">1080</span>,
+      <span class="string">"format"</span>: <span class="string">"JPEG"</span>
+    },
+    <span class="string">"analysis"</span>: <span class="string">"这是一张非常棒的图片！"</span>,
+    <span class="string">"tags"</span>: [<span class="string">"AI"</span>, <span class="string">"Image"</span>, <span class="string">"Test"</span>]
+  }
+}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="endpoint-card">
+            <div class="endpoint-header" onclick="toggleEndpoint('files')">
+                <span class="endpoint-method get">GET</span>
+                <span class="endpoint-path">/files/{path}</span>
+                <span class="endpoint-desc">获取静态文件</span>
+            </div>
+            <div id="endpoint-files" class="endpoint-body" style="display: none;">
+                <h3>路径参数</h3>
+                <table>
+                    <tr>
+                        <th>参数名</th>
+                        <th>类型</th>
+                        <th>必填</th>
+                        <th>说明</th>
+                    </tr>
+                    <tr>
+                        <td>path</td>
+                        <td>string</td>
+                        <td>是</td>
+                        <td>文件相对路径</td>
+                    </tr>
+                </table>
+
+                <h3>支持的文件类型</h3>
+                <table>
+                    <tr>
+                        <th>文件类型</th>
+                        <th>扩展名</th>
+                        <th>Content-Type</th>
+                    </tr>
+                    <tr>
+                        <td>音频文件</td>
+                        <td>.mp3</td>
+                        <td>audio/mpeg</td>
+                    </tr>
+                    <tr>
+                        <td>转写文本</td>
+                        <td>.md</td>
+                        <td>text/markdown</td>
+                    </tr>
+                    <tr>
+                        <td>内容摘要</td>
+                        <td>.md</td>
+                        <td>text/markdown</td>
+                    </tr>
+                    <tr>
+                        <td>思维导图</td>
+                        <td>.png</td>
+                        <td>image/png</td>
+                    </tr>
+                </table>
+
+                <h3>请求示例</h3>
+                <div class="code-block">
+<span class="keyword">curl</span> <span class="string">"http://localhost:8000/files/视频标题/04_mindmap_20260228143000.png"</span> -o mindmap.png
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="info-section">
+        <h2>错误码说明</h2>
+        <table>
+            <tr>
+                <th>错误码</th>
+                <th>说明</th>
+                <th>可能原因</th>
+            </tr>
+            <tr>
+                <td><span class="status-badge status-400">400</span></td>
+                <td>请求参数错误</td>
+                <td>URL格式不正确、缺少必填参数</td>
+            </tr>
+            <tr>
+                <td><span class="status-badge status-500">404</span></td>
+                <td>资源不存在</td>
+                <td>请求的文件不存在</td>
+            </tr>
+            <tr>
+                <td><span class="status-badge status-500">500</span></td>
+                <td>服务器内部错误</td>
+                <td>下载失败、转写失败、LLM调用失败等</td>
+            </tr>
+        </table>
+    </div>
+
+    <div class="info-section">
+        <h2>文件命名规则</h2>
+        <table>
+            <tr>
+                <th>序号</th>
+                <th>文件类型</th>
+                <th>命名格式</th>
+                <th>示例</th>
+            </tr>
+            <tr>
+                <td>01</td>
+                <td>音频文件</td>
+                <td><code>01_audio_{timestamp}.mp3</code></td>
+                <td>01_audio_20260228143000.mp3</td>
+            </tr>
+            <tr>
+                <td>02</td>
+                <td>转写文本</td>
+                <td><code>02_transcript_{timestamp}.md</code></td>
+                <td>02_transcript_20260228143000.md</td>
+            </tr>
+            <tr>
+                <td>03</td>
+                <td>内容摘要</td>
+                <td><code>03_summary_{timestamp}.md</code></td>
+                <td>03_summary_20260228143000.md</td>
+            </tr>
+            <tr>
+                <td>04</td>
+                <td>思维导图</td>
+                <td><code>04_mindmap_{timestamp}.png</code></td>
+                <td>04_mindmap_20260228143000.png</td>
+            </tr>
+        </table>
+        <p><strong>时间戳格式：</strong><code>YYYYMMDDHHmmss</code>（年月日时分秒）</p>
+    </div>
+
+    <div class="info-section">
+        <h2>环境配置</h2>
+        <h3>必需的环境变量</h3>
+        <table>
+            <tr>
+                <th>变量名</th>
+                <th>说明</th>
+                <th>默认值</th>
+            </tr>
+            <tr>
+                <td>LLM_PROVIDER</td>
+                <td>LLM提供商</td>
+                <td>deepseek</td>
+            </tr>
+            <tr>
+                <td>LLM_API_KEY</td>
+                <td>LLM API密钥</td>
+                <td>-</td>
+            </tr>
+            <tr>
+                <td>LLM_BASE_URL</td>
+                <td>LLM API基础URL</td>
+                <td>https://api.deepseek.com</td>
+            </tr>
+            <tr>
+                <td>LLM_MODEL</td>
+                <td>LLM模型名称</td>
+                <td>deepseek-chat</td>
+            </tr>
+        </table>
+    </div>
+
+    <div class="info-section">
+        <h2>更新日志</h2>
+        <h3>v1.0.0 (2026-02-28)</h3>
+        <ul>
+            <li>初始版本发布</li>
+            <li>支持B站视频处理</li>
+            <li>支持语音转写和内容摘要</li>
+            <li>支持思维导图生成</li>
+            <li>支持静态文件服务</li>
+        </ul>
+    </div>
+
+    <script>
+        function toggleEndpoint(id) {
+            const element = document.getElementById('endpoint-' + id);
+            if (element.style.display === 'none') {
+                element.style.display = 'block';
+            } else {
+                element.style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>

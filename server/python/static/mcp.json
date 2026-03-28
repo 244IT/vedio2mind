@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "vedio2mind": {
+      "command": "python",
+      "args": ["-m", "src.server.mcp_server"],
+      "env": {
+        "PYTHONPATH": "D:\\study\\ai\\Trae\\vedio2mind\\server\\python"
+      },
+      "type": "stdio"
+    }
+  }
+}

@@ -1,0 +1,122 @@
+@baseUrl = http://localhost:8001
+@videoUrl = https://www.bilibili.com/video/BV17KSrBPEMe
+@videoUrl2 = https://www.bilibili.com/video/BV1zW42167Ab
+
+### ============================================================
+### 健康检查 / 基础测试
+### ============================================================
+
+### 测试服务器是否运行
+GET {{baseUrl}}/docs
+Accept: text/html
+
+### 测试健康检查接口
+GET {{baseUrl}}/health
+Accept: application/json
+
+### ============================================================
+### 视频处理接口
+### ============================================================
+
+### 处理B站视频 - 完整流程
+POST {{baseUrl}}/api/process-video
+Content-Type: application/json
+
+{
+    "url": "{{videoUrl}}"
+}
+
+### 处理B站视频 - 短链接
+POST {{baseUrl}}/api/process-video
+Content-Type: application/json
+
+{
+    "url": "https://b23.tv/BV17KSrBPEMe"
+}
+
+### 处理B站视频 - 另一个测试视频
+POST {{baseUrl}}/api/process-video
+Content-Type: application/json
+
+{
+    "url": "https://www.bilibili.com/video/BV1GJ411x7h7"
+}
+
+### ============================================================
+### 批量处理接口
+### ============================================================
+
+### 批量处理多个视频 - 基础接口
+POST {{baseUrl}}/api/process-batch
+Content-Type: application/json
+
+{
+    "urls": [
+        "{{videoUrl}}",
+        "{{videoUrl2}}"
+    ],
+    "concurrency": 2
+}
+
+### 批量处理 - 使用环境变量中的URL列表
+POST {{baseUrl}}/api/process-batch
+Content-Type: application/json
+
+{
+    "concurrency": 3
+}
+
+### 批量处理 - 流式接口 (SSE)
+POST {{baseUrl}}/api/process-batch-stream
+Content-Type: application/json
+Accept: text/event-stream
+
+{
+    "urls": [
+        "{{videoUrl}}",
+        "{{videoUrl2}}"
+    ],
+    "concurrency": 2
+}
+
+### 获取批量处理状态
+GET {{baseUrl}}/api/batch-status/{{batchId}}
+Accept: application/json
+
+### ============================================================
+### 图片处理接口 (模拟)
+### ============================================================
+
+### 处理图片
+POST {{baseUrl}}/api/process-image
+Content-Type: application/json
+
+{
+    "url": "https://example.com/test-image.jpg"
+}
+
+### ============================================================
+### 静态文件访问
+### ============================================================
+
+### 获取思维导图图片 (替换为实际路径)
+GET {{baseUrl}}/files/视频标题/04_mindmap_20260228143000.png
+
+### 获取转写文本 (替换为实际路径)
+GET {{baseUrl}}/files/视频标题/02_transcript_20260228143000.md
+
+### 获取摘要文件 (替换为实际路径)
+GET {{baseUrl}}/files/视频标题/03_summary_20260228143000.md
+
+### 获取音频文件 (替换为实际路径)
+GET {{baseUrl}}/files/视频标题/01_audio_20260228143000.mp3
+
+### ============================================================
+### OpenAPI 文档
+### ============================================================
+
+### 获取 OpenAPI JSON
+GET {{baseUrl}}/openapi.json
+
+### 获取 OpenAPI YAML
+GET {{baseUrl}}/openapi.yaml

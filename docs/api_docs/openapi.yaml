@@ -1,0 +1,363 @@
+openapi: 3.1.0
+info:
+  title: Bili2Mind API
+  description: |
+    Bili2Mind 是一个将B站视频转换为思维导图的API服务。
+    
+    ## 功能概述
+    
+    该API提供以下核心功能：
+    - **视频处理**：从B站视频URL下载音频、转写文字、生成摘要并创建思维导图
+    - **图片处理**：图片分析与处理（模拟功能）
+    - **静态文件访问**：访问生成的音频、转写文本、摘要和思维导图文件
+    
+    ## 处理流程
+    
+    视频处理接口执行以下步骤：
+    1. 下载视频音频
+    2. 使用Whisper模型进行语音转写
+    3. 使用LLM生成内容摘要
+    4. 生成思维导图PNG图片
+    
+    ## 认证
+    
+    当前版本无需认证，所有接口均为公开访问。
+    
+  version: 1.0.0
+  contact:
+    name: Bili2Mind Team
+  license:
+    name: MIT
+
+servers:
+  - url: http://localhost:8000
+    description: 本地开发服务器
+  - url: https://your-domain.com
+    description: 生产环境服务器
+
+tags:
+  - name: Video Processing
+    description: 视频处理相关接口
+  - name: Image Processing
+    description: 图片处理相关接口
+  - name: Static Files
+    description: 静态文件访问接口
+
+paths:
+  /api/process-video:
+    post:
+      tags:
+        - Video Processing
+      summary: 处理视频
+      description: |
+        接收B站视频URL，执行完整的处理流程：
+        - 下载音频
+        - 语音转写
+        - 内容摘要
+        - 生成思维导图
+        
+        该接口支持幂等操作，如果相同视频已经处理过，将跳过重复处理。
+      operationId: processVideo
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VideoRequest'
+            examples:
+              bilibili_url:
+                summary: B站视频URL
+                value:
+                  url: "https://www.bilibili.com/video/BV1xx411c7mD"
+              short_url:
+                summary: B站短链接
+                value:
+                  url: "https://b23.tv/xxxxxx"
+      responses:
+        '200':
+          description: 处理成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VideoProcessResponse'
+              examples:
+                success:
+                  summary: 成功响应
+                  value:
+                    status: "success"
+                    message: "处理完成啦！🎉"
+                    data:
+                      files:
+                        audio: "/files/视频标题/01_audio_20260228143000.mp3"
+                        transcript: "/files/视频标题/02_transcript_20260228143000.md"
+                        summary: "/files/视频标题/03_summary_20260228143000.md"
+                        mindmap: "/files/视频标题/04_mindmap_20260228143000.png"
+                      final_path: "/files/视频标题/04_mindmap_20260228143000.png"
+                skipped:
+                  summary: 跳过处理（已存在）
+                  value:
+                    status: "skipped_all"
+                    message: "处理完成啦！🎉"
+                    data:
+                      files:
+                        audio: "/files/视频标题/01_audio_20260228143000.mp3"
+                        transcript: "/files/视频标题/02_transcript_20260228143000.md"
+                        summary: "/files/视频标题/03_summary_20260228143000.md"
+                        mindmap: "/files/视频标题/04_mindmap_20260228143000.png"
+                      final_path: "/files/视频标题/04_mindmap_20260228143000.png"
+        '400':
+          description: 请求参数错误
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                invalid_url:
+                  summary: 无效URL
+                  value:
+                    detail: "Invalid video URL"
+        '500':
+          description: 服务器内部错误
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                download_failed:
+                  summary: 下载失败
+                  value:
+                    detail: "Failed to download video: Video not found"
+                transcription_failed:
+                  summary: 转写失败
+                  value:
+                    detail: "Transcription failed: Audio file corrupted"
+                llm_failed:
+                  summary: LLM处理失败
+                  value:
+                    detail: "LLM summarization failed: API key invalid"
+
+  /api/process-image:
+    post:
+      tags:
+        - Image Processing
+      summary: 处理图片
+      description: |
+        接收图片URL进行分析处理。
+        
+        **注意**：当前为模拟功能，返回固定的模拟数据。
+      operationId: processImage
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ImageRequest'
+            examples:
+              image_url:
+                summary: 图片URL示例
+                value:
+                  url: "https://example.com/image.jpg"
+      responses:
+        '200':
+          description: 处理成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ImageProcessResponse'
+              example:
+                status: "success"
+                message: "图片处理完成啦！🎉"
+                data:
+                  image_info:
+                    url: "https://example.com/image.jpg"
+                    width: 1920
+                    height: 1080
+                    format: "JPEG"
+                  analysis: "这是一张非常棒的图片！(这是后端返回的模拟数据)"
+                  tags:
+                    - "AI"
+                    - "Image"
+                    - "Test"
+                    - "Bili2Mind"
+
+  /files/{path}:
+    get:
+      tags:
+        - Static Files
+      summary: 获取静态文件
+      description: |
+        访问处理过程中生成的静态文件，包括：
+        - 音频文件 (.mp3)
+        - 转写文本 (.md)
+        - 内容摘要 (.md)
+        - 思维导图 (.png)
+      operationId: getStaticFile
+      parameters:
+        - name: path
+          in: path
+          required: true
+          description: 文件相对路径
+          schema:
+            type: string
+          examples:
+            audio:
+              summary: 音频文件
+              value: "视频标题/01_audio_20260228143000.mp3"
+            transcript:
+              summary: 转写文本
+              value: "视频标题/02_transcript_20260228143000.md"
+            summary:
+              summary: 内容摘要
+              value: "视频标题/03_summary_20260228143000.md"
+            mindmap:
+              summary: 思维导图
+              value: "视频标题/04_mindmap_20260228143000.png"
+      responses:
+        '200':
+          description: 文件返回成功
+          content:
+            audio/mpeg:
+              schema:
+                type: string
+                format: binary
+            text/markdown:
+              schema:
+                type: string
+            image/png:
+              schema:
+                type: string
+                format: binary
+        '404':
+          description: 文件不存在
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+components:
+  schemas:
+    VideoRequest:
+      type: object
+      required:
+        - url
+      properties:
+        url:
+          type: string
+          format: uri
+          description: B站视频URL，支持标准URL和短链接
+          examples:
+            - "https://www.bilibili.com/video/BV1xx411c7mD"
+            - "https://b23.tv/xxxxxx"
+
+    ImageRequest:
+      type: object
+      required:
+        - url
+      properties:
+        url:
+          type: string
+          format: uri
+          description: 图片URL地址
+          example: "https://example.com/image.jpg"
+
+    VideoProcessResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          enum:
+            - success
+            - skipped_all
+            - error
+          description: |
+            处理状态：
+            - `success`: 新视频处理成功
+            - `skipped_all`: 视频已存在，跳过处理
+            - `error`: 处理失败
+        message:
+          type: string
+          description: 处理结果消息
+          example: "处理完成啦！🎉"
+        data:
+          type: object
+          properties:
+            files:
+              type: object
+              description: 生成的文件URL映射
+              properties:
+                audio:
+                  type: string
+                  description: 音频文件URL
+                  example: "/files/视频标题/01_audio_20260228143000.mp3"
+                transcript:
+                  type: string
+                  description: 转写文本URL
+                  example: "/files/视频标题/02_transcript_20260228143000.md"
+                summary:
+                  type: string
+                  description: 内容摘要URL
+                  example: "/files/视频标题/03_summary_20260228143000.md"
+                mindmap:
+                  type: string
+                  description: 思维导图URL
+                  example: "/files/视频标题/04_mindmap_20260228143000.png"
+            final_path:
+              type: string
+              description: 最终生成的思维导图URL
+              example: "/files/视频标题/04_mindmap_20260228143000.png"
+
+    ImageProcessResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          enum:
+            - success
+          description: 处理状态
+        message:
+          type: string
+          description: 处理结果消息
+          example: "图片处理完成啦！🎉"
+        data:
+          type: object
+          properties:
+            image_info:
+              type: object
+              description: 图片基本信息
+              properties:
+                url:
+                  type: string
+                  description: 原始图片URL
+                width:
+                  type: integer
+                  description: 图片宽度（像素）
+                height:
+                  type: integer
+                  description: 图片高度（像素）
+                format:
+                  type: string
+                  description: 图片格式
+            analysis:
+              type: string
+              description: 图片分析结果
+            tags:
+              type: array
+              items:
+                type: string
+              description: 图片标签列表
+
+    ErrorResponse:
+      type: object
+      properties:
+        detail:
+          type: string
+          description: 错误详细信息
+          example: "Failed to download video: Video not found"
+
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      description: JWT认证（当前未启用）
+
+security: []
